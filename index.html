@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src https://api.github.com https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffd84d">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#3a3009">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Untangle</title>
+<style>
+:root{color-scheme:light dark;
+--field:light-dark(#ffd84d,#3a3009);--paper:light-dark(#fff,#17161c);--ink:light-dark(#1b1830,#f3f0e6);
+--soft:light-dark(#5d596f,#aaa6b8);--line:light-dark(#dddbe4,#35333e);--thread:light-dark(#3527d9,#a79fff);
+--on:light-dark(#fff,#17161c);--card:light-dark(#fff,#211f28)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1160px;margin:auto}
+#field{background:var(--field)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:clamp(16px,3vw,32px)}
+header b{font-size:20px}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 12px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:22px;margin:0 0 10px;font-weight:600}
+p{margin:0 0 12px}.soft{color:var(--soft)}.small{font-size:14px}
+textarea,input[type=text]{font:inherit;color:inherit;background:none;border:0;width:100%;padding:8px 0;resize:none;border-radius:4px}
+textarea{field-sizing:content}
+#setup{max-width:640px}#setup ol{padding-left:22px}#setup li{margin-bottom:14px}#setup a{color:var(--thread);font-weight:600}
+#setup label{display:block;font-weight:600;margin-top:14px}
+#setup input{font:inherit;width:100%;min-height:48px;padding:8px 14px;border:0;border-radius:10px;background:var(--card);color:var(--ink)}
+#setup .main{margin-top:20px}#oops{font-weight:600}
+#foot{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#dump{font-size:clamp(19px,2vw,23px);line-height:1.55;min-height:210px;max-height:60vh;overflow:auto}
+::placeholder{color:inherit;opacity:.62}
+:focus-visible{outline:2px solid var(--thread);outline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 10px;border-radius:22px}
+button:hover{text-decoration:underline}
+.main{background:var(--thread);color:var(--on);font-weight:600;padding:0 26px;white-space:nowrap}
+.main:hover{text-decoration:none;filter:brightness(1.12)}
+.main:disabled{opacity:.6;cursor:default}
+.pull{display:flex;align-items:center}
+.pull svg{flex:1;height:84px;stroke:var(--thread);stroke-width:3;fill:none;stroke-linecap:round}
+.busy svg path{stroke-dasharray:22 12;animation:pull 1s linear infinite}
+@keyframes pull{to{stroke-dashoffset:-34}}
+@media(prefers-reduced-motion:reduce){.busy svg path{animation:none}}
+.card{background:var(--card);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.card input.text{font-weight:600;font-size:18px}
+.card.drop input.text{text-decoration:line-through;opacity:.65}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px -4px}
+.seg button{padding:0 14px}
+.seg [aria-pressed=true]{background:var(--thread);color:var(--on);font-weight:600}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.cols section{margin-bottom:36px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;border-bottom:1px solid var(--line);padding:8px 0}
+.item input[type=checkbox]{width:24px;height:24px;margin:10px 0;accent-color:var(--thread)}
+.item textarea{font-weight:500}
+.item.done textarea{text-decoration:line-through;color:var(--soft)}
+.today textarea{font-size:19px}
+.meta{padding-bottom:6px}.meta .g{color:var(--thread);font-weight:600}
+.acts{white-space:nowrap;font-size:14px}
+.goal{border-bottom:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto}
+.goal textarea:first-child{font-weight:600;font-size:18px}
+summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600}
+#about,.add{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+#about{min-height:96px}
+label.check{display:flex;gap:10px;align-items:center;min-height:44px}
+label.check input{width:20px;height:20px;accent-color:var(--thread);flex:none}
+#say{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 20px;border-radius:24px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px)}
+#say[hidden],[hidden]{display:none}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:0}.acts{grid-column:2}.item{grid-template-columns:auto minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="field" class="band"><div class="wrap">
+  <header><b>Untangle</b><span id="date"></span></header>
+  <form id="setup" hidden>
+    <h1>Unlock your Untangle</h1>
+    <p>This page is empty until you connect it to your own private storage. You do this once on each device.</p>
+    <ol>
+      <li><a href="https://github.com/new?name=untangle-data&amp;visibility=private" target="_blank" rel="noopener">Create a private repository</a> called untangle-data. This is where your thoughts will live. Skip this if you already have it.</li>
+      <li><a href="https://github.com/settings/personal-access-tokens/new?name=Untangle&amp;description=Lets+Untangle+save+my+thoughts&amp;contents=write&amp;expires_in=366" target="_blank" rel="noopener">Create a GitHub key</a>. Under Repository access choose “Only select repositories” and pick only untangle-data.</li>
+      <li><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Create a Claude key</a>, and set a low monthly spending limit there. You can add this later and sort by hand until then.</li>
+    </ol>
+    <label for="repo">Repository</label><input id="repo" required autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="your-github-name/untangle-data">
+    <label for="ghkey">GitHub key</label><input id="ghkey" type="password" required autocomplete="off">
+    <label for="aikey">Claude key</label><input id="aikey" type="password" autocomplete="off">
+    <p id="oops" role="alert"></p>
+    <button class="main" id="unlock">Unlock</button> <button type="button" id="cancel" hidden>Cancel</button>
+    <p class="small">The keys stay in this browser. They are only ever sent to GitHub and Claude.</p>
+  </form>
+  <div id="write" hidden>
+    <h1>What’s on your mind?</h1>
+    <textarea id="dump" aria-label="Your thoughts" placeholder="Tasks, worries, ideas, half sentences. Any order, any mess."></textarea>
+    <div class="pull" id="pull">
+      <svg viewBox="0 0 360 84" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="M4 50C40 4 92 8 84 48S24 84 34 42s92-44 108-4-52 56-60 20 66-60 104-28 0 60-30 44 6-66 58-54 50 62 18 62 0-56 46-50 52 10 92 10H1600"/></svg>
+      <button class="main" id="go">Untangle</button>
+    </div>
+    <div class="row"><span id="status" class="small" role="status">Your words are saved before anything else happens. ⌘ Enter works too.</span><button id="self" hidden>Sort it myself</button></div>
+  </div>
+  <div id="review" hidden></div>
+</div></div>
+<main id="lists" hidden><div class="band"><div class="wrap cols">
+  <div>
+    <section><h2>Today</h2><div id="today" class="today"></div></section>
+    <section><h2>Later</h2><div id="later"></div></section>
+  </div>
+  <div>
+    <section><h2>Goals</h2><div id="goals"></div><button id="addgoal">Add a goal</button></section>
+    <section><h2>About you</h2><p class="soft small">Untangle reads this each time, so the sorting fits your life.</p>
+      <textarea id="about" aria-label="About you" placeholder="Your work, what matters now, what usually gets in your way"></textarea></section>
+    <section id="shelves"></section>
+  </div>
+</div></div>
+<div class="band" id="foot"><div class="wrap row small soft"><span id="sync" role="status"></span><button id="settings">Change keys</button><button id="lock">Lock this device</button></div></div></main>
+<div id="say" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
