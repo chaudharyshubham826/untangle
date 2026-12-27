@@ -80,13 +80,11 @@ label.check input{width:20px;height:20px;accent-color:var(--thread);flex:none}
   <header><b>Untangle</b><span id="date"></span></header>
   <form id="setup" hidden>
     <h1>Unlock your Untangle</h1>
-    <p>This page is empty until you connect it to your own private storage. You do this once on each device.</p>
+    <p>Two keys, once on each device. Keep both in your password manager.</p>
     <ol>
-      <li><a href="https://github.com/new?name=untangle-data&amp;visibility=private" target="_blank" rel="noopener">Create a private repository</a> called untangle-data. This is where your thoughts will live. Skip this if you already have it.</li>
       <li><a href="https://github.com/settings/personal-access-tokens/new?name=Untangle&amp;description=Lets+Untangle+save+my+thoughts&amp;contents=write&amp;expires_in=366" target="_blank" rel="noopener">Create a GitHub key</a>. Under Repository access choose “Only select repositories” and pick only untangle-data.</li>
-      <li><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Create a Claude key</a>, and set a low monthly spending limit there. You can add this later and sort by hand until then.</li>
+      <li><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Create a Claude key</a> with a low monthly spending limit. You can add it later and sort by hand until then.</li>
     </ol>
-    <label for="repo">Repository</label><input id="repo" required autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="your-github-name/untangle-data">
     <label for="ghkey">GitHub key</label><input id="ghkey" type="password" required autocomplete="off">
     <label for="aikey">Claude key</label><input id="aikey" type="password" autocomplete="off">
     <p id="oops" role="alert"></p>

@@ -2,6 +2,7 @@
 /* Untangle. Your data goes to your own private GitHub repository, and your thoughts go to
    Claude when you press Untangle. There is no other server. */
 const MODEL='claude-sonnet-5-6';
+const REPO='chaudharyshubham826/untangle-data'; // private: holds data.json
 const PROMPT="You help one person turn scattered thoughts into a few clear things they can act on.\n\
 You get a JSON object with their raw writing and what you already know about them.\n\
 The writing may be dictated, so expect filler words and misheard words; read for intent.\n\
@@ -47,7 +48,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('untangle.'+k))}c
 let keys=store.get('keys'),S,base,sha;
 
 async function github(path,options={}){
-  let r;try{r=await fetch('https://api.github.com/repos/'+keys.repo+path,{cache:'no-store',...options,
+  let r;try{r=await fetch('https://api.github.com/repos/'+REPO+path,{cache:'no-store',...options,
     headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+keys.github,...(options.body?{'Content-Type':'application/json'}:{})}})}
   catch{throw Object.assign(Error('You seem to be offline.'),{status:0})}
   if(r.ok)return r.json();
@@ -170,7 +171,7 @@ $('dump').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDef
 $('about').oninput=e=>{S.about=e.target.value};$('about').onchange=save;
 $('addgoal').onclick=()=>{S.goals.push({id:uid(),title:'',why:''});render();$('goals').lastElementChild.querySelector('textarea').focus()};
 // Every change is written to this device at once, then synced to GitHub. Offline changes wait here.
-const keepLocal=()=>store.set('cache',{repo:keys.repo,S,base,sha});
+const keepLocal=()=>store.set('cache',{S,base,sha});
 const note=t=>{$('sync').textContent=t};
 let running=null,again=false;
 function save(){
@@ -196,16 +197,14 @@ const refresh=()=>{if(!S||running||busy||document.activeElement?.matches('textar
   running=sync(true).finally(()=>{running=null;if(again&&S){again=false;save()}})};
 function setup(){
   $('write').hidden=$('review').hidden=$('lists').hidden=true;$('setup').hidden=false;$('cancel').hidden=!S;$('oops').textContent='';
-  if(keys){$('repo').value=keys.repo;$('ghkey').value=keys.github;$('aikey').value=keys.claude}}
+  if(keys){$('ghkey').value=keys.github;$('aikey').value=keys.claude}}
 $('setup').onsubmit=async e=>{
   e.preventDefault();const old=keys;$('oops').textContent='';$('unlock').disabled=true;
-  keys={repo:$('repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,''),github:$('ghkey').value.trim(),claude:$('aikey').value.trim()};
+  keys={github:$('ghkey').value.trim(),claude:$('aikey').value.trim()};
   try{
-    if(S&&old.repo!==keys.repo&&!same(S,base))throw Error('Some changes are not on GitHub yet. Go back online first, then switch repository.');
-    if(!/^[\w.-]+\/[\w.-]+$/.test(keys.repo))throw Error('Write the repository as your-github-name/untangle-data.');
     const info=await github('');
     if(!info.private)throw Error('That repository is public, so anyone could read your thoughts. Use a private one.');
-    if(!S||old?.repo!==keys.repo){
+    if(!S){
       const got=await pull();S=got.data;base=clone(S);sha=got.sha;
       if(!sha)sha=await push(S)} // proves the key can write before you rely on it
     store.set('keys',keys);keepLocal();$('ghkey').value=$('aikey').value='';render();note('Saved to GitHub');scrollTo(0,0)}
@@ -221,5 +220,5 @@ document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.hidde
 if(!CSS.supports('field-sizing','content'))document.addEventListener('input',e=>e.target.matches('textarea')&&fit(e.target));
 const cache=store.get('cache');
 if(!keys)setup();
-else if(cache?.repo===keys.repo){({S,base,sha}=cache);render();refresh()}
+else if(cache){({S,base,sha}=cache);render();refresh()}
 else setup();
